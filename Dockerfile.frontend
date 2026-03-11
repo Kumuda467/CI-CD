@@ -1,0 +1,22 @@
+# Frontend Dockerfile
+FROM node:18-alpine
+
+WORKDIR /app
+
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+COPY frontend/package*.json ./
+RUN npm ci --only=production
+
+COPY --chown=nodejs:nodejs frontend/server.js ./
+COPY --chown=nodejs:nodejs frontend/public ./public
+
+ENV NODE_ENV=production \
+    PORT=3001
+
+EXPOSE 3001
+
+USER nodejs
+
+CMD ["node", "server.js"]
